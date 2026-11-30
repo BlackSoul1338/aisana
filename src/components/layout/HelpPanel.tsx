@@ -50,7 +50,7 @@ export function HelpPanel({ role, variant }: { role: string | null; variant: key
                 <div className="border-t border-slate-100 px-4 py-3">
                   <p className="text-sm leading-relaxed text-slate-600">{item.answer[lang]}</p>
                   <Dialog.Close asChild>
-                    <Link href="/contacts" className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:underline">
+                    <Link href="/contacts" prefetch={false} className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:underline">
                       <Mail size={14} /> {t('help', 'writeAdmin')}
                     </Link>
                   </Dialog.Close>

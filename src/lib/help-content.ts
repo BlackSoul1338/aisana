@@ -9,7 +9,7 @@ import { MIN_DESCRIPTION_LENGTH } from '@/lib/project-completeness'
  * в кавычках — как на экране, на языке ответа.
  */
 
-export type HelpSet = 'university' | 'partner' | 'admin' | 'general'
+export type HelpSet = 'university' | 'partner' | 'admin' | 'editor' | 'general'
 
 export interface HelpItem {
   id: string
@@ -131,6 +131,8 @@ export const HELP: Record<HelpSet, HelpItem[]> = {
   university: [KPI, CONFIRMATION, PASSPORT, STAGE, PUBLISH],
   partner: [SHOWCASE, CONTACT, TASKS],
   admin: [MODERATION, GAPS, REVIEW, CONFIRMATION, KPI],
+  // Панель «Проверка» открывает только администратор
+  editor: [MODERATION, GAPS, CONFIRMATION, KPI],
   general: [FIND, CONFIRMATION],
 }
 
@@ -139,8 +141,8 @@ export function helpSetFor(role: string | null | undefined): HelpSet | null {
   switch (role) {
     case 'UNIVERSITY_REP': return 'university'
     case 'BUSINESS': return 'partner'
-    case 'ADMIN':
-    case 'EDITOR': return 'admin'
+    case 'ADMIN': return 'admin'
+    case 'EDITOR': return 'editor'
     case 'VIEWER': return 'general'
     default: return null
   }
