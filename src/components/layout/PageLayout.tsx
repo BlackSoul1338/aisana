@@ -21,7 +21,7 @@ export function PageLayout({ children }: { children: React.ReactNode }) {
             <div className="flex flex-col items-center gap-1 xl:flex-row xl:items-center xl:gap-3">
               <p>{t('footer', 'copyright')}</p>
               <span className="hidden xl:inline text-slate-300">·</span>
-              <p className="text-slate-300">{t('footer', 'portal')}</p>
+              <p>{t('footer', 'portal')}</p>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
