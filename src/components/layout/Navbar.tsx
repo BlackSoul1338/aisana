@@ -59,9 +59,12 @@ export function Navbar() {
 
   return (
     <header className="gov-header border-b border-white/10 z-30 relative">
-      <div className="flex items-center h-14 px-4 gap-4">
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-3 shrink-0">
+      <div className="flex items-center h-14 px-4 gap-2 sm:gap-4">
+        {/* Logo. Название показывается, когда помещается рядом с переключателями: иначе
+            оно переносится на вторую строку и скрыто высотой h-8 — без порогов по ширине,
+            набор кнопок справа зависит от роли. Без навигации (до lg) mr-auto прижимает
+            переключатели вправо */}
+        <Link href="/" className="flex h-8 min-w-0 flex-wrap items-center gap-x-2 overflow-hidden max-lg:mr-auto sm:gap-x-3 lg:shrink-0">
           {logoFailed ? (
             <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center border border-white/20">
               <Sparkles size={16} className="text-[#F5A623]" />
@@ -75,9 +78,9 @@ export function Navbar() {
               className="h-8 w-auto max-w-[140px] object-contain shrink-0"
             />
           )}
-          <div className="hidden md:block">
+          <div>
             <p className="text-white font-semibold text-sm leading-tight">AiSana</p>
-            <p className="text-white/50 text-[10px] leading-tight">{t('nav', 'tagline')}</p>
+            <p className="hidden md:block text-white/50 text-[10px] leading-tight">{t('nav', 'tagline')}</p>
           </div>
         </Link>
 
