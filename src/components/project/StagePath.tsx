@@ -54,7 +54,8 @@ export function StagePath({ status, lang, confirmation }: Props) {
                   <span aria-hidden className={`absolute top-[13px] right-1/2 hidden h-0.5 w-full sm:block ${i <= current ? 'bg-blue-600' : 'bg-slate-200'}`} />
                 </>
               )}
-              <span className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-xs font-semibold ${
+              {/* z-10: линия следующей стадии начинается от центра этого кружка и идёт в DOM позже */}
+              <span className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-xs font-semibold ${
                 done ? 'border-blue-600 bg-blue-600 text-white'
                   : isCurrent ? 'border-blue-600 bg-white text-blue-700 ring-4 ring-blue-500/20'
                   : 'border-slate-200 bg-white text-slate-400'}`}>
