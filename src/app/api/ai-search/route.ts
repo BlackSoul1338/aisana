@@ -96,10 +96,9 @@ export async function POST(request: NextRequest) {
     // Честный счётчик попаданий: один адрес — один плюс проекту в час
     const countable = ids.filter(id => rateLimit(`hit:${ip}:${id}`, 1, 60 * 60 * 1000).ok)
     if (countable.length) {
-      await prisma.project.updateMany({
-        where: { id: { in: countable } },
-        data: { searchHitCount: { increment: 1 } },
-      }).catch(() => null)
+      // Сырым UPDATE, чтобы не двигать @updatedAt (см. api/projects/[id]/view)
+      await prisma.$executeRaw`UPDATE projects SET "searchHitCount" = "searchHitCount" + 1 WHERE id = ANY(${countable})`
+        .catch(() => null)
     }
 
     // Пояснения от модели — поверх уже готовой выдачи, необязательны.
