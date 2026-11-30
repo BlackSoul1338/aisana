@@ -60,6 +60,9 @@ import { SimilarProjects } from '@/components/project/SimilarProjects'
 import { MarketAnalogs } from '@/components/project/MarketAnalogs'
 import { ContactTeam } from '@/components/project/ContactTeam'
 import { StartChat } from '@/components/business/StartChat'
+import { StagePath } from '@/components/project/StagePath'
+import { canSeeConfirmation } from '@/lib/stage-path'
+import { cardChecklist, isConfirmed } from '@/lib/card-checklist'
 
 const HEARING_COLORS: Record<HearingDecision, string> = {
   PENDING:     'bg-slate-100 text-slate-600',
@@ -90,6 +93,15 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   // Неопубликованные проекты доступны только в админ-панели:
   // просмотр и редактирование — на /admin/projects/[id]/edit
   if (!project || project.publication !== PublicationStatus.PUBLISHED) notFound()
+
+  // Отметка «Подтверждено» и список недостающего — только админу и своему вузу
+  const confirmation = canSeeConfirmation(user, project.universityId)
+    ? {
+        confirmed: isConfirmed(project),
+        items: cardChecklist(project),
+        descriptionLength: project.description.replace(/\s+/g, ' ').trim().length,
+      }
+    : null
 
   const topicLabels = Object.fromEntries(TOPICS.map(topic => [topic.id, lang === 'kz' ? topic.labelKz : topic.label]))
 
@@ -282,6 +294,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
               searchHitCount={project.searchHitCount}
             />
           </div>
+
+          <StagePath status={project.status} lang={lang} confirmation={confirmation} />
 
           <ProjectTabs
             overview={overviewContent}
