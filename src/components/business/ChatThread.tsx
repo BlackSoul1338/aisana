@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Loader2, Send } from 'lucide-react'
 import { useLang } from '@/context/LangContext'
+import { formatMessageTime } from '@/lib/datetime'
 
 interface Message {
   id: string
@@ -23,14 +24,6 @@ interface Props {
 
 /** Как часто спрашивать сервер о новых сообщениях. */
 const POLL_MS = 8000
-
-const timeOptions: Intl.DateTimeFormatOptions = {
-  day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Almaty',
-}
-const timeFormats = {
-  ru: new Intl.DateTimeFormat('ru-RU', timeOptions),
-  kz: new Intl.DateTimeFormat('kk-KZ', timeOptions),
-}
 
 /**
  * Лента диалога с полем ответа.
@@ -122,7 +115,7 @@ export function ChatThread({ conversationId, initialMessages, side, businessLabe
                 </p>
                 <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{message.body}</p>
                 <p className={`mt-1 text-right text-[11px] ${mine ? 'text-blue-100' : 'text-slate-400'}`}>
-                  {timeFormats[lang].format(new Date(message.createdAt))}
+                  {formatMessageTime(message.createdAt, lang)}
                 </p>
               </div>
             </div>

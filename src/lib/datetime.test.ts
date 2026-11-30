@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { formatDate, formatDateInput, formatDateTime, TIME_ZONE } from '@/lib/datetime'
+import { formatDate, formatDateInput, formatDateLong, formatDateTime, formatMessageTime, TIME_ZONE } from '@/lib/datetime'
 
 describe('форматирование дат по казахстанскому времени', () => {
   afterEach(() => {
@@ -50,5 +50,19 @@ describe('форматирование дат по казахстанскому 
 
   it('зона — стандартная казахстанская', () => {
     expect(TIME_ZONE).toBe('Asia/Qyzylorda')
+  })
+
+  it('казахская дата — с названием месяца, без опоры на данные kk в Intl', () => {
+    // 19:30 UTC 26.11 — уже 27.11 по Казахстану
+    const date = new Date('2026-11-26T19:30:00Z')
+    expect(formatDateLong(date, 'kz')).toBe('2026 ж. 27 қараша')
+    expect(formatMessageTime(date, 'kz')).toBe('27 қар., 00:30')
+    expect(formatDateLong(new Date('2026-01-05T06:00:00Z'), 'kz')).toBe('2026 ж. 5 қаңтар')
+  })
+
+  it('та же дата по-русски', () => {
+    const date = new Date('2026-11-26T19:30:00Z')
+    expect(formatDateLong(date)).toBe('27 ноября 2026 г.')
+    expect(formatMessageTime(date)).toBe('27 нояб., 00:30')
   })
 })
