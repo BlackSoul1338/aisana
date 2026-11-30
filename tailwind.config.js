@@ -14,6 +14,13 @@ module.exports = {
       screens: { '2xl': '1400px' },
     },
     extend: {
+      // Служебный текст светлой темы (даты, подписи): slate-400 на белом даёт 2,5:1,
+      // ниже WCAG AA 4,5:1 для мелкого текста. Светлее #64748b на slate-50 не проходит.
+      // Только textColor: рамки и фоны slate-400 не меняются, тёмная тема задаёт
+      // свой цвет в globals.css (.dark .text-slate-400).
+      textColor: {
+        slate: { 400: '#64748b' },
+      },
       colors: {
         // Kazakhstan state design palette
         brand: {
