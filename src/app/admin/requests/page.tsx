@@ -55,12 +55,12 @@ export default async function AdminRequestsPage({
 
       <form className="mb-5 flex flex-wrap gap-2">
         <select name="industry" defaultValue={params.industry || ''} className={inputCls}>
-          <option value="">{t('partner', 'allIndustries', lang)}</option>
+          <option value="">{t('projects', 'allIndustries', lang)}</option>
           {INDUSTRIES.map(industry => <option key={industry.value} value={industry.value}>{industry[lang]}</option>)}
         </select>
         {moderator && (
           <select name="status" defaultValue={params.status || ''} className={inputCls}>
-            <option value="">{t('partner', 'allStatuses', lang)}</option>
+            <option value="">{t('adminProjects', 'allStatuses', lang)}</option>
             {Object.values(BusinessRequestStatus).map(value => <option key={value} value={value}>{t('partner', `filter${value}`, lang)}</option>)}
           </select>
         )}

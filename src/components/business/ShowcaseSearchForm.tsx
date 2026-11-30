@@ -66,14 +66,14 @@ export function ShowcaseSearchForm({ query, industry, status, all, topic }: Prop
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button type="submit" value="search" disabled={pending}
           className="inline-flex grow items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60 sm:grow-0">
-          {pending && mode === 'search' ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />} {t('partner', 'find')}
+          {pending && mode === 'search' ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />} {t('search', 'find')}
         </button>
         <button type="submit" value="ai" disabled={pending}
           className="inline-flex grow items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-violet-200 bg-violet-50 px-4 py-2 text-sm font-medium text-violet-700 hover:bg-violet-100 disabled:opacity-60 sm:grow-0">
           {pending && mode === 'ai' ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />} {t('partner', 'pickAi')}
         </button>
         <select name="industry" defaultValue={industry} className={selectCls}>
-          <option value="">{t('partner', 'allIndustries')}</option>
+          <option value="">{t('projects', 'allIndustries')}</option>
           {INDUSTRIES.map(item => <option key={item.value} value={item.value}>{item[lang]}</option>)}
         </select>
         <select name="status" defaultValue={status} className={selectCls}>
