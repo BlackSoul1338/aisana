@@ -14,6 +14,7 @@ import { UserRole } from '@prisma/client'
 import { LangSwitcher } from '@/components/ui/LangSwitcher'
 import { ThemeSwitcher } from '@/components/ui/ThemeSwitcher'
 import { LogoutButton } from '@/components/auth/LogoutButton'
+import { HelpPanel } from '@/components/layout/HelpPanel'
 import { canManageUsers, requireUser } from '@/lib/auth'
 import { canModerate } from '@/lib/publication'
 import { unreadConversations } from '@/lib/business'
@@ -93,6 +94,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <ThemeSwitcher variant="light" />
           </div>
 
+          <HelpPanel role={user.role} variant="sidebar" />
           <LogoutButton />
         </div>
       </aside>

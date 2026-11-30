@@ -6,6 +6,7 @@ import { Map, FolderKanban, Star, LayoutDashboard, Settings, Building2, Sparkles
 import { LangSwitcher } from '@/components/ui/LangSwitcher'
 import { ThemeSwitcher } from '@/components/ui/ThemeSwitcher'
 import { useLang } from '@/context/LangContext'
+import { HelpPanel } from '@/components/layout/HelpPanel'
 
 export function Navbar() {
   const { t } = useLang()
@@ -107,6 +108,11 @@ export function Navbar() {
           )}
         </nav>
 
+        {/* Справка: в шапке от lg, на узком экране — в мобильном меню */}
+        <div className="hidden lg:block">
+          <HelpPanel role={role} variant="header" />
+        </div>
+
         {/* Переключатели языка и темы */}
         <LangSwitcher />
         <ThemeSwitcher />
@@ -156,6 +162,7 @@ export function Navbar() {
               {t('nav', 'aiSearch')}
             </Link>
           )}
+          <HelpPanel role={role} variant="menu" />
         </nav>
       )}
     </header>
