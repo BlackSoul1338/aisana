@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { UserRole } from '@prisma/client'
 import * as XLSX from 'xlsx'
 import { prisma } from '@/lib/prisma'
 import { requireApiUser } from '@/lib/auth'
@@ -66,6 +67,9 @@ export async function GET(request: NextRequest) {
     ]
 
     const yes = t('exportXlsx', 'yes', lang)
+    // Отметка по каждой карточке — только администратору: выгрузку берёт любой вошедший,
+    // а «нет» у чужой карточки по ТЗ видят лишь администратор и вуз-владелец
+    const withConfirmed = user.role === UserRole.ADMIN
     // ── Лист «Проекты» (реестр) ────────────────────────────────
     const registry = projects.map(p => ({
       [t('exportXlsx', 'colTitle', lang)]: p.title,
@@ -83,7 +87,7 @@ export async function GET(request: NextRequest) {
       [t('exportXlsx', 'colScalable', lang)]: p.isScalable ? yes : '',
       [t('exportXlsx', 'colViews', lang)]: p.viewCount,
       [t('exportXlsx', 'colAiHits', lang)]: p.searchHitCount,
-      [t('exportXlsx', 'colConfirmed', lang)]: isConfirmed(p) ? yes : '',
+      ...(withConfirmed && { [t('exportXlsx', 'colConfirmed', lang)]: isConfirmed(p) ? yes : '' }),
     }))
 
     // ── Лист «Стадии» ──────────────────────────────────────────
