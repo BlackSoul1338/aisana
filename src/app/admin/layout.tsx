@@ -8,7 +8,7 @@ import {
   Settings,
   Upload,
   Users,
-  ScrollText, MessageSquare, Briefcase, MessagesSquare } from 'lucide-react'
+  ScrollText, MessageSquare, Briefcase, MessagesSquare, ClipboardCheck } from 'lucide-react'
 import { redirect } from 'next/navigation'
 import { UserRole } from '@prisma/client'
 import { LangSwitcher } from '@/components/ui/LangSwitcher'
@@ -42,6 +42,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: '/admin/feedback', label: t('admin', 'navFeedback', lang), icon: MessageSquare, show: canModerate(user) || user.role === UserRole.UNIVERSITY_REP },
     { href: '/admin/users', label: t('admin', 'navUsers', lang), icon: Users, show: canManageUsers(user) },
     { href: '/admin/audit', label: t('admin', 'navAudit', lang), icon: ScrollText, show: user.role === UserRole.ADMIN },
+    { href: '/admin/review', label: t('review', 'nav', lang), icon: ClipboardCheck, show: user.role === UserRole.ADMIN },
   ].filter(link => link.show)
 
   return (
