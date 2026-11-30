@@ -3,9 +3,11 @@
 import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { INDUSTRIES } from '@/lib/industries'
+import { useLang } from '@/context/LangContext'
 
 /** Форма запроса бизнеса: задача, под которую он ищет ИИ-решение. */
 export function RequestForm({ defaultDescription = '' }: { defaultDescription?: string }) {
+  const { t, lang } = useLang()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -26,7 +28,7 @@ export function RequestForm({ defaultDescription = '' }: { defaultDescription?: 
         }),
       })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(data.error || 'Не удалось сохранить задачу')
+      if (!res.ok) throw new Error(data.error || t('partner', 'saveError'))
       window.location.href = `/business/requests/${data.id}`
     } catch (err: any) {
       setError(err.message)
@@ -41,36 +43,36 @@ export function RequestForm({ defaultDescription = '' }: { defaultDescription?: 
     <form onSubmit={submit} className="space-y-4 rounded-xl border border-slate-200 bg-white p-6">
       {error && <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
       <div>
-        <label className={labelCls}>Задача одной строкой <span className="text-red-500">*</span></label>
+        <label className={labelCls}>{t('partner', 'fieldTitle')} <span className="text-red-500">*</span></label>
         <input name="title" required minLength={5} maxLength={200} className={inputCls}
-          placeholder="Автоматически разбирать входящие заявки клиентов" />
+          placeholder={t('partner', 'titlePlaceholder')} />
       </div>
       <div>
-        <label className={labelCls}>Описание <span className="text-red-500">*</span></label>
+        <label className={labelCls}>{t('partner', 'fieldDescription')} <span className="text-red-500">*</span></label>
         <textarea name="description" defaultValue={defaultDescription} required minLength={30} maxLength={6000} rows={6} className={`${inputCls} resize-none`}
-          placeholder="Что происходит сейчас, что мешает, какие данные есть, сколько людей этим занято" />
-        <p className="mt-1 text-xs text-slate-400">Не короче 30 символов. Задачу увидят представители вузов. Не указывайте коммерческую тайну и персональные данные.</p>
+          placeholder={t('partner', 'descriptionPlaceholder')} />
+        <p className="mt-1 text-xs text-slate-400">{t('partner', 'descriptionHint')}</p>
       </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
-          <label className={labelCls}>Отрасль</label>
+          <label className={labelCls}>{t('partner', 'fieldIndustry')}</label>
           <select name="industry" defaultValue="" className={inputCls}>
-            <option value="">— Не выбрано —</option>
-            {INDUSTRIES.map(industry => <option key={industry.value} value={industry.value}>{industry.ru}</option>)}
+            <option value="">{t('partner', 'notSelected')}</option>
+            {INDUSTRIES.map(industry => <option key={industry.value} value={industry.value}>{industry[lang]}</option>)}
           </select>
         </div>
         <div>
-          <label className={labelCls}>Чего вы ждёте</label>
-          <input name="expectation" maxLength={2000} className={inputCls} placeholder="Пилот на одном филиале за три месяца" />
+          <label className={labelCls}>{t('partner', 'fieldExpectation')}</label>
+          <input name="expectation" maxLength={2000} className={inputCls} placeholder={t('partner', 'expectationPlaceholder')} />
         </div>
       </div>
       <div className="flex gap-3">
         <button type="submit" disabled={loading}
           className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
           {loading && <Loader2 size={14} className="animate-spin" />}
-          {loading ? 'Сохранение…' : 'Опубликовать задачу'}
+          {loading ? t('partner', 'saving') : t('partner', 'publish')}
         </button>
-        <a href="/business/requests" className="rounded-lg border border-slate-200 px-6 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Отмена</a>
+        <a href="/business/requests" className="rounded-lg border border-slate-200 px-6 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">{t('common', 'cancel')}</a>
       </div>
     </form>
   )

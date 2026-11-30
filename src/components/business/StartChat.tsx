@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Loader2, MessageSquare } from 'lucide-react'
+import { useLang } from '@/context/LangContext'
 
 interface Props {
   /** Проект, команде которого пишет бизнес, или который предлагает вуз */
@@ -20,6 +21,7 @@ interface Props {
 
 /** Первое сообщение диалога: создаёт диалог и открывает его. */
 export function StartChat({ projectId, requestId, chatBasePath, title, hint, placeholder, buttonLabel, projectOptions }: Props) {
+  const { t } = useLang()
   const [open, setOpen] = useState(false)
   const [message, setMessage] = useState('')
   const [offered, setOffered] = useState('')
@@ -37,7 +39,7 @@ export function StartChat({ projectId, requestId, chatBasePath, title, hint, pla
         body: JSON.stringify({ projectId: projectId ?? (offered || null), requestId: requestId ?? null, message }),
       })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(data.error || 'Не удалось отправить сообщение')
+      if (!res.ok) throw new Error(data.error || t('partner', 'sendError'))
       window.location.href = `${chatBasePath}/${data.id}`
     } catch (err: any) {
       setError(err.message)
@@ -62,9 +64,9 @@ export function StartChat({ projectId, requestId, chatBasePath, title, hint, pla
         <form onSubmit={submit} className="mt-2 space-y-3">
           {projectOptions && projectOptions.length > 0 && (
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-600">Какой проект предлагаете</label>
+              <label className="mb-1 block text-xs font-medium text-slate-600">{t('partner', 'whichProject')}</label>
               <select value={offered} onChange={e => setOffered(e.target.value)} className={inputCls}>
-                <option value="">— Без привязки к проекту —</option>
+                <option value="">{t('partner', 'noProject')}</option>
                 {projectOptions.map(option => <option key={option.id} value={option.id}>{option.title}</option>)}
               </select>
             </div>
@@ -76,11 +78,11 @@ export function StartChat({ projectId, requestId, chatBasePath, title, hint, pla
             <button type="submit" disabled={loading}
               className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
               {loading && <Loader2 size={14} className="animate-spin" />}
-              {loading ? 'Отправка…' : 'Отправить'}
+              {loading ? t('partner', 'sending') : t('partner', 'send')}
             </button>
             <button type="button" onClick={() => setOpen(false)}
               className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">
-              Отмена
+              {t('common', 'cancel')}
             </button>
           </div>
         </form>

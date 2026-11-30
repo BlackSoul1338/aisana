@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Loader2, Send } from 'lucide-react'
+import { useLang } from '@/context/LangContext'
 
 interface Message {
   id: string
@@ -23,9 +24,13 @@ interface Props {
 /** Как часто спрашивать сервер о новых сообщениях. */
 const POLL_MS = 8000
 
-const timeFormat = new Intl.DateTimeFormat('ru-RU', {
+const timeOptions: Intl.DateTimeFormatOptions = {
   day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Almaty',
-})
+}
+const timeFormats = {
+  ru: new Intl.DateTimeFormat('ru-RU', timeOptions),
+  kz: new Intl.DateTimeFormat('kk-KZ', timeOptions),
+}
 
 /**
  * Лента диалога с полем ответа.
@@ -33,6 +38,7 @@ const timeFormat = new Intl.DateTimeFormat('ru-RU', {
  * скрыта, опрос не идёт.
  */
 export function ChatThread({ conversationId, initialMessages, side, businessLabel, universityLabel }: Props) {
+  const { t, lang } = useLang()
   const [messages, setMessages] = useState<Message[]>(initialMessages)
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
@@ -81,7 +87,7 @@ export function ChatThread({ conversationId, initialMessages, side, businessLabe
         body: JSON.stringify({ body }),
       })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(data.error || 'Не удалось отправить сообщение')
+      if (!res.ok) throw new Error(data.error || t('partner', 'sendError'))
       append([data.message])
       setText('')
     } catch (err: any) {
@@ -94,7 +100,7 @@ export function ChatThread({ conversationId, initialMessages, side, businessLabe
   return (
     <div className="rounded-xl border border-slate-200 bg-white">
       <div className="max-h-[60vh] min-h-[240px] space-y-3 overflow-y-auto p-4">
-        {messages.length === 0 && <p className="text-sm text-slate-400">Сообщений пока нет.</p>}
+        {messages.length === 0 && <p className="text-sm text-slate-400">{t('partner', 'noMessages')}</p>}
         {messages.map(message => {
           const mine = side === 'business' ? message.fromBusiness : side === 'university' ? !message.fromBusiness : false
           // Модератор не участник: партнёр слева, вуз справа, у каждой стороны свой цвет
@@ -116,7 +122,7 @@ export function ChatThread({ conversationId, initialMessages, side, businessLabe
                 </p>
                 <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{message.body}</p>
                 <p className={`mt-1 text-right text-[11px] ${mine ? 'text-blue-100' : 'text-slate-400'}`}>
-                  {timeFormat.format(new Date(message.createdAt))}
+                  {timeFormats[lang].format(new Date(message.createdAt))}
                 </p>
               </div>
             </div>
@@ -127,7 +133,7 @@ export function ChatThread({ conversationId, initialMessages, side, businessLabe
 
       {side === 'moderator' ? (
         <p className="border-t border-slate-100 px-4 py-3 text-xs text-slate-400">
-          Вы просматриваете диалог как модератор. Писать в него могут только стороны.
+          {t('partner', 'moderatorView')}
         </p>
       ) : (
         <form onSubmit={send} className="border-t border-slate-100 p-3">
@@ -140,18 +146,18 @@ export function ChatThread({ conversationId, initialMessages, side, businessLabe
               onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send(e) }}
               rows={2}
               maxLength={4000}
-              placeholder="Сообщение"
+              placeholder={t('partner', 'messagePlaceholder')}
               className="block w-full resize-none rounded-t-lg bg-transparent px-3 py-2 text-sm focus:outline-none"
             />
             <div className="flex items-center justify-end gap-3 px-2 pb-2">
-              <span className="hidden text-xs text-slate-400 sm:inline">Ctrl+Enter — отправить</span>
+              <span className="hidden text-xs text-slate-400 sm:inline">{t('partner', 'ctrlEnter')}</span>
               <button
                 type="submit"
                 disabled={sending || !text.trim()}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
               >
                 {sending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
-                Отправить
+                {t('partner', 'send')}
               </button>
             </div>
           </div>

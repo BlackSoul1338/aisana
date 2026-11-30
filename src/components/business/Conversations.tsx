@@ -6,11 +6,12 @@ import type { AuthUser } from '@/lib/auth'
 import { conversationSide, conversationsWhere, isUnread } from '@/lib/business'
 import { formatDateLong } from '@/lib/utils'
 import { ChatThread } from '@/components/business/ChatThread'
+import { t, type Lang } from '@/lib/i18n'
 
 type BasePath = '/business/chats' | '/admin/chats'
 
 /** Список диалогов пользователя: один и тот же для панели бизнеса и для вуза. */
-export async function ConversationList({ user, basePath }: { user: AuthUser; basePath: BasePath }) {
+export async function ConversationList({ user, lang, basePath }: { user: AuthUser; lang: Lang; basePath: BasePath }) {
   const conversations = await prisma.conversation.findMany({
     where: conversationsWhere(user),
     orderBy: { lastMessageAt: 'desc' },
@@ -27,9 +28,7 @@ export async function ConversationList({ user, basePath }: { user: AuthUser; bas
   if (conversations.length === 0) {
     return (
       <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-400">
-        {basePath === '/business/chats'
-          ? 'Диалогов пока нет. Напишите команде проекта с витрины или дождитесь предложения по вашей задаче.'
-          : 'Диалогов пока нет. Они появятся, когда партнёр напишет команде проекта или вы предложите решение его задачи.'}
+        {t('partner', basePath === '/business/chats' ? 'noChatsPartner' : 'noChatsUniversity', lang)}
       </div>
     )
   }
@@ -40,7 +39,7 @@ export async function ConversationList({ user, basePath }: { user: AuthUser; bas
         const side = conversationSide(user, conversation) ?? 'moderator'
         const unread = isUnread(side, conversation)
         const last = conversation.messages[0]
-        const business = conversation.businessUser.organization || conversation.businessUser.name || 'Партнёр'
+        const business = conversation.businessUser.organization || conversation.businessUser.name || t('role', 'BUSINESS', lang)
         const university = conversation.university.shortName || conversation.university.name
         return (
           <Link key={conversation.id} href={`${basePath}/${conversation.id}`}
@@ -49,13 +48,13 @@ export async function ConversationList({ user, basePath }: { user: AuthUser; bas
               <span className="text-sm font-semibold text-slate-800">
                 {side === 'business' ? university : side === 'university' ? business : `${business} ↔ ${university}`}
               </span>
-              {unread && <span className="rounded-full bg-blue-600 px-2 py-0.5 text-xs font-medium text-white">новое</span>}
-              <span className="ml-auto text-xs text-slate-400">{formatDateLong(conversation.lastMessageAt)}</span>
+              {unread && <span className="rounded-full bg-blue-600 px-2 py-0.5 text-xs font-medium text-white">{t('partner', 'unread', lang)}</span>}
+              <span className="ml-auto text-xs text-slate-400">{formatDateLong(conversation.lastMessageAt, lang)}</span>
             </div>
             <p className="mt-1 text-xs text-slate-500">
-              {conversation.project && <>Проект: {conversation.project.title}</>}
+              {conversation.project && <>{t('partner', 'projectLabel', lang)}{conversation.project.title}</>}
               {conversation.project && conversation.request && ' · '}
-              {conversation.request && <>Задача: {conversation.request.title}</>}
+              {conversation.request && <>{t('partner', 'taskLabel', lang)}{conversation.request.title}</>}
             </p>
             {last && (
               <p className="mt-2 line-clamp-2 text-sm text-slate-600">
@@ -70,7 +69,7 @@ export async function ConversationList({ user, basePath }: { user: AuthUser; bas
 }
 
 /** Страница диалога: шапка с темой и лента сообщений. */
-export async function ConversationView({ user, id, basePath }: { user: AuthUser; id: string; basePath: BasePath }) {
+export async function ConversationView({ user, id, lang, basePath }: { user: AuthUser; id: string; lang: Lang; basePath: BasePath }) {
   const conversation = await prisma.conversation.findUnique({
     where: { id },
     include: {
@@ -96,14 +95,14 @@ export async function ConversationView({ user, id, basePath }: { user: AuthUser;
     })
   }
 
-  const business = conversation.businessUser.organization || conversation.businessUser.name || 'Партнёр'
+  const business = conversation.businessUser.organization || conversation.businessUser.name || t('role', 'BUSINESS', lang)
   const university = conversation.university.shortName || conversation.university.name
   const requestHref = basePath === '/business/chats' ? '/business/requests' : '/admin/requests'
 
   return (
     <div className="mx-auto max-w-3xl">
       <Link href={basePath} className="mb-4 inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-700">
-        <ArrowLeft size={14} /> Все диалоги
+        <ArrowLeft size={14} /> {t('partner', 'allChats', lang)}
       </Link>
 
       <div className="mb-4 rounded-xl border border-slate-200 bg-white p-4 text-sm">
@@ -113,7 +112,7 @@ export async function ConversationView({ user, id, basePath }: { user: AuthUser;
         </div>
         {conversation.project && (
           <p className="mt-2 inline-flex items-center gap-1.5 text-slate-500">
-            <FolderKanban size={14} className="text-slate-400" /> Проект:{' '}
+            <FolderKanban size={14} className="text-slate-400" /> {t('partner', 'projectLabel', lang)}
             {conversation.project.publication === 'PUBLISHED'
               ? <Link href={`/projects/${conversation.project.id}`} className="font-medium text-blue-600 hover:underline">{conversation.project.title}</Link>
               : <span className="font-medium text-slate-700">{conversation.project.title}</span>}
@@ -121,7 +120,7 @@ export async function ConversationView({ user, id, basePath }: { user: AuthUser;
         )}
         {conversation.request && (
           <p className="mt-1 text-slate-500">
-            Задача партнёра:{' '}
+            {t('partner', 'partnerTask', lang)}
             <Link href={`${requestHref}/${conversation.request.id}`} className="font-medium text-blue-600 hover:underline">{conversation.request.title}</Link>
           </p>
         )}

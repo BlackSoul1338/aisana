@@ -126,7 +126,7 @@ export function Navbar() {
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-all text-sm shrink-0"
         >
           <Settings size={14} />
-          <span className="hidden md:block">{role === 'BUSINESS' ? 'Кабинет партнёра' : t('nav', 'admin')}</span>
+          <span className="hidden md:block">{role === 'BUSINESS' ? t('partner', 'cabinet') : t('nav', 'admin')}</span>
         </Link>
 
         {/* Бургер (мобильные) */}
