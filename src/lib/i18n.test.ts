@@ -14,7 +14,7 @@ const IDENTICAL_OK = new Set([
   'project.team', 'project.pdfPresentation', 'project.pptxPresentation',
   'project.fileTypePresentation', 'project.tabStats', 'hearings.commission',
   'audit.colIp', 'audit.colUserAgent', 'audit.entity_session',
-  'common.ms',
+  'common.ms', 'partner.demo',
 ])
 
 describe('i18n parity', () => {

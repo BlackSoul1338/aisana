@@ -373,10 +373,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             <StartChat
               projectId={project.id}
               chatBasePath="/business/chats"
-              title="Связаться с командой"
-              hint="Напишите команде проекта: вопрос, демонстрация, пилот у себя. Ответ придёт в раздел «Диалоги»."
-              placeholder="Что вас интересует: демонстрация, пилот у себя, совместная работа"
-              buttonLabel="Написать команде"
+              title={t('partner', 'contactTitle', lang)}
+              hint={t('partner', 'contactHint', lang)}
+              placeholder={t('partner', 'contactPlaceholder', lang)}
+              buttonLabel={t('partner', 'contactButton', lang)}
             />
           ) : (
             <ContactTeam

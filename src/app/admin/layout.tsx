@@ -38,8 +38,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: '/admin/import', label: t('admin', 'navImport', lang), icon: Upload, show: user.role !== UserRole.VIEWER },
     { href: '/admin/hearings', label: t('admin', 'navHearings', lang), icon: Mic, show: canModerate(user) },
     // B2B-разделы upstream остаются на русском до отдельного этапа адаптации
-    { href: '/admin/requests', label: 'Задачи партнёров', icon: Briefcase, show: canModerate(user) || isRep },
-    { href: '/admin/chats', label: 'Диалоги', icon: MessagesSquare, show: canModerate(user) || isRep, badge: unreadChats },
+    { href: '/admin/requests', label: t('partner', 'partnerTasks', lang), icon: Briefcase, show: canModerate(user) || isRep },
+    { href: '/admin/chats', label: t('partner', 'chats', lang), icon: MessagesSquare, show: canModerate(user) || isRep, badge: unreadChats },
     { href: '/admin/feedback', label: t('admin', 'navFeedback', lang), icon: MessageSquare, show: canModerate(user) || user.role === UserRole.UNIVERSITY_REP },
     { href: '/admin/users', label: t('admin', 'navUsers', lang), icon: Users, show: canManageUsers(user) },
     { href: '/admin/audit', label: t('admin', 'navAudit', lang), icon: ScrollText, show: user.role === UserRole.ADMIN },

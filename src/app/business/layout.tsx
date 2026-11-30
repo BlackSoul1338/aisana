@@ -5,10 +5,14 @@ import { requireRole } from '@/lib/auth'
 import { unreadConversations } from '@/lib/business'
 import { PageLayout } from '@/components/layout/PageLayout'
 import { LogoutButton } from '@/components/auth/LogoutButton'
+import { t } from '@/lib/i18n'
+import { getRequestLang } from '@/lib/i18n-server'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata = { title: 'Кабинет партнёра' }
+export async function generateMetadata() {
+  return { title: t('partner', 'cabinet', await getRequestLang()) }
+}
 
 /**
  * Панель представителя бизнеса: витрина решений, свои запросы и диалоги.
@@ -17,11 +21,12 @@ export const metadata = { title: 'Кабинет партнёра' }
 export default async function BusinessLayout({ children }: { children: React.ReactNode }) {
   const user = await requireRole([UserRole.BUSINESS, UserRole.ADMIN, UserRole.EDITOR], '/business')
   const unread = await unreadConversations(user)
+  const lang = await getRequestLang()
 
   const links = [
-    { href: '/business', label: 'Витрина решений', icon: LayoutGrid },
-    { href: '/business/requests', label: 'Мои задачи', icon: ListChecks },
-    { href: '/business/chats', label: 'Диалоги', icon: MessagesSquare, badge: unread },
+    { href: '/business', label: t('partner', 'showcase', lang), icon: LayoutGrid },
+    { href: '/business/requests', label: t('partner', 'myTasks', lang), icon: ListChecks },
+    { href: '/business/chats', label: t('partner', 'chats', lang), icon: MessagesSquare, badge: unread },
   ]
 
   return (
@@ -32,7 +37,7 @@ export default async function BusinessLayout({ children }: { children: React.Rea
             <Briefcase size={16} className="text-emerald-700" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-slate-800">{user.organization || 'Кабинет партнёра'}</p>
+            <p className="text-sm font-semibold text-slate-800">{user.organization || t('partner', 'cabinet', lang)}</p>
             <p className="text-xs text-slate-400">{user.name || user.email}</p>
           </div>
         </div>
