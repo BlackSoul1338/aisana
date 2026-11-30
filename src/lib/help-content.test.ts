@@ -27,11 +27,17 @@ describe('help-content', () => {
     }
   })
 
+  it('о панели «Проверка» рассказываем только администратору — другим она не открывается', () => {
+    for (const [set, items] of Object.entries(HELP)) {
+      expect(items.some(item => item.id === 'review'), set).toBe(set === 'admin')
+    }
+  })
+
   it('набор по роли; гостю справки нет', () => {
     expect(helpSetFor('UNIVERSITY_REP')).toBe('university')
     expect(helpSetFor('BUSINESS')).toBe('partner')
     expect(helpSetFor('ADMIN')).toBe('admin')
-    expect(helpSetFor('EDITOR')).toBe('admin')
+    expect(helpSetFor('EDITOR')).toBe('editor')
     expect(helpSetFor('VIEWER')).toBe('general')
     expect(helpSetFor(null)).toBeNull()
   })
