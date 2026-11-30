@@ -6,6 +6,7 @@ import { canAccessUniversity, requireApiRole, requireApiUser } from '@/lib/auth'
 import { deleteUpload } from '@/lib/uploads'
 import { invalidateSearchIndex, reclassifyProject } from '@/lib/search/store'
 import { audit } from '@/lib/audit'
+import { projectUpdateDetails } from '@/lib/stage-path'
 import { parseBody, projectSchema } from '@/lib/schemas'
 import { canModerate } from '@/lib/publication'
 import { publicationBlocker } from '@/lib/project-completeness'
@@ -43,7 +44,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     const { id } = await params
     const existing = await prisma.project.findUnique({
       where: { id },
-      select: { universityId: true, isBestPractice: true, isScalable: true, publication: true },
+      select: { universityId: true, isBestPractice: true, isScalable: true, publication: true, status: true },
     })
     if (!existing) return NextResponse.json({ error: 'Не найдено' }, { status: 404 })
     if (!canAccessUniversity(user, existing.universityId)) {
@@ -127,7 +128,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       console.error('Не удалось классифицировать проект', project.id, err))
     invalidateSearchIndex()
 
-    await audit(user, 'UPDATE', 'project', project.id, project.title)
+    await audit(user, 'UPDATE', 'project', project.id, projectUpdateDetails(project.title, existing.status, project.status))
     revalidatePath(`/projects/${project.id}`)
     revalidatePath(`/universities/${project.universityId}`)
     return NextResponse.json(project)
