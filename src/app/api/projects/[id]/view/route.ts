@@ -33,10 +33,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       return NextResponse.json({ ok: true, counted: false })
     }
 
-    await prisma.project.update({
-      where: { id },
-      data: { viewCount: { increment: 1 } },
-    })
+    // Сырым UPDATE: update() двигает @updatedAt, и просмотр выглядел бы как правка
+    // карточки — фильтр «не менялась больше N дней» в админке перестал бы работать
+    await prisma.$executeRaw`UPDATE projects SET "viewCount" = "viewCount" + 1 WHERE id = ${id}`
     return NextResponse.json({ ok: true, counted: true })
   } catch {
     return NextResponse.json({ ok: false })

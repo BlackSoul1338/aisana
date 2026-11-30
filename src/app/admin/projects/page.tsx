@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 
 import Link from 'next/link'
 import { Plus } from 'lucide-react'
+import { unstable_cache } from 'next/cache'
 import { Prisma, ProjectStatus, PublicationStatus, UserRole } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { requireRole } from '@/lib/auth'
@@ -15,6 +16,7 @@ import { Pagination } from '@/components/admin/Pagination'
 import { t } from '@/lib/i18n'
 import { getRequestLang } from '@/lib/i18n-server'
 import { technologyLabel } from '@/lib/technologies'
+import { type CardIssue, hasCardIssue, isCardIssue, staleCutoff } from '@/lib/admin-issues'
 
 const DEFAULT_PAGE_SIZE = 25
 const PAGE_SIZES = [50, 100]
@@ -25,6 +27,23 @@ const SORTS: Record<string, Prisma.ProjectOrderByWithRelationInput> = {
   title: { title: 'asc' },
   // Очередь модерации: кто дольше ждёт, тот выше. Не отправлявшиеся — в конце.
   submitted: { submittedAt: { sort: 'asc', nulls: 'last' } },
+}
+
+// Подтверждение и демо считаются правилами card-checklist по полям карточки, в where
+// Prisma их не выразить: берём поля карточек текущей области (вуз представителя
+// сохраняется) и кэшируем список id на минуту — ключ включает область.
+function cardIssueIds(issue: CardIssue, scope: Prisma.ProjectWhereInput) {
+  return unstable_cache(async () => {
+    const projects = await prisma.project.findMany({
+      where: scope,
+      select: {
+        id: true, description: true, impact: true, results: true,
+        agentPassportPdf: true, presentationPdf: true, presentationPptx: true, videoUrl: true,
+        files: { select: { type: true, url: true } },
+      },
+    })
+    return projects.filter(project => hasCardIssue(project, issue)).map(project => project.id)
+  }, ['admin-card-issue', issue, JSON.stringify(scope)], { revalidate: 60 })()
 }
 
 interface SearchParams {
@@ -87,6 +106,11 @@ export default async function AdminProjectsPage({ searchParams }: { searchParams
   } else if (params.issue === 'noplace') {
     where.status = { in: ['IMPLEMENTED', 'SCALED'] }
     where.implementedAt = null
+  } else if (isCardIssue(params.issue)) {
+    where.id = { in: await cardIssueIds(params.issue, where) }
+  } else {
+    const cutoff = staleCutoff(params.issue, new Date())
+    if (cutoff) where.updatedAt = { lt: cutoff }
   }
 
   const hasFilters = Boolean(params.q || params.universityId || params.regionId || params.status || params.publication || params.issue)
@@ -164,6 +188,11 @@ export default async function AdminProjectsPage({ searchParams }: { searchParams
         { value: 'nofiles', label: t('adminProjects', 'noFiles', lang) },
         { value: 'noindustry', label: t('adminProjects', 'noIndustry', lang) },
         { value: 'noplace', label: t('adminProjects', 'noPlace', lang) },
+        { value: 'unconfirmed', label: t('adminProjects', 'unconfirmed', lang) },
+        { value: 'nodemo', label: t('adminProjects', 'noDemo', lang) },
+        { value: 'stale30', label: t('adminProjects', 'stale30', lang) },
+        { value: 'stale60', label: t('adminProjects', 'stale60', lang) },
+        { value: 'stale90', label: t('adminProjects', 'stale90', lang) },
       ],
     },
     {

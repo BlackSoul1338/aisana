@@ -9,6 +9,7 @@ import { getClientIp, rateLimit } from '@/lib/rate-limit'
 import { INDUSTRIES, industryLabel } from '@/lib/industries'
 import { technologyLabel } from '@/lib/technologies'
 import { isDescriptionEmpty } from '@/lib/project-completeness'
+import { isConfirmed } from '@/lib/card-checklist'
 import { audit } from '@/lib/audit'
 
 export const dynamic = 'force-dynamic'
@@ -31,6 +32,7 @@ export async function GET(request: NextRequest) {
         include: {
           university: { select: { name: true, shortName: true, region: { select: { name: true } } } },
           technologies: { select: { name: true, slug: true } },
+          files: { select: { type: true, url: true } },
         },
         orderBy: { createdAt: 'desc' },
       }),
@@ -58,6 +60,7 @@ export async function GET(request: NextRequest) {
       { [colIndicator]: t('exportXlsx', 'sumTeamSum', lang), [colValue]: projects.reduce((s, p) => s + (p.teamSize || 0), 0) },
       { [colIndicator]: t('exportXlsx', 'sumTeamCards', lang), [colValue]: projects.filter(p => p.teamSize).length },
       { [colIndicator]: t('exportXlsx', 'sumNoDesc', lang), [colValue]: projects.filter(p => isDescriptionEmpty(p.description)).length },
+      { [colIndicator]: t('exportXlsx', 'sumUnconfirmed', lang), [colValue]: projects.filter(p => !isConfirmed(p)).length },
       { [colIndicator]: t('exportXlsx', 'sumUniWith', lang), [colValue]: new Set(projects.map(p => p.universityId)).size },
       { [colIndicator]: t('exportXlsx', 'sumExportDate', lang), [colValue]: formatDateTime(new Date()) },
     ]
@@ -80,6 +83,7 @@ export async function GET(request: NextRequest) {
       [t('exportXlsx', 'colScalable', lang)]: p.isScalable ? yes : '',
       [t('exportXlsx', 'colViews', lang)]: p.viewCount,
       [t('exportXlsx', 'colAiHits', lang)]: p.searchHitCount,
+      [t('exportXlsx', 'colConfirmed', lang)]: isConfirmed(p) ? yes : '',
     }))
 
     // ── Лист «Стадии» ──────────────────────────────────────────
@@ -122,7 +126,7 @@ export async function GET(request: NextRequest) {
       XLSX.utils.book_append_sheet(wb, ws, name)
     }
     addSheet(summary, t('exportXlsx', 'sheetSummary', lang), [34, 20])
-    addSheet(registry, t('exportXlsx', 'sheetProjects', lang), [40, 22, 24, 18, 14, 28, 30, 30, 22, 12, 14, 14, 14, 12, 18])
+    addSheet(registry, t('exportXlsx', 'sheetProjects', lang), [40, 22, 24, 18, 14, 28, 30, 30, 22, 12, 14, 14, 14, 12, 18, 14])
     addSheet(byStage, t('exportXlsx', 'sheetStages', lang), [20, 12, 10, 24, 14])
     addSheet(byIndustry, t('exportXlsx', 'sheetIndustries', lang), [42, 12])
     addSheet(byRegion, t('exportXlsx', 'sheetRegions', lang), [30, 10, 12])
