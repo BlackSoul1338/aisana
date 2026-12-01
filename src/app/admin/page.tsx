@@ -10,6 +10,9 @@ import { t } from '@/lib/i18n'
 import { getRequestLang } from '@/lib/i18n-server'
 import { ReindexButton } from '@/components/admin/ReindexButton'
 import { formatDate } from '@/lib/utils'
+import { loadCabinet, loadPortalSummary } from '@/lib/summary-data'
+import { PortalSummaryPanel } from '@/components/admin/PortalSummaryPanel'
+import { UniversityCabinet } from '@/components/admin/UniversityCabinet'
 
 export default async function AdminPage() {
   const user = await requireUser('/admin')
@@ -29,6 +32,12 @@ export default async function AdminPage() {
     prisma.hearing.count({ where: hearingWhere }),
     // Очередь модерации: сколько проектов ждёт проверки
     prisma.project.count({ where: { ...projectWhere, publication: PublicationStatus.REVIEW } }),
+  ])
+
+  // Сводка — администратору и редактору, кабинет — представителю своего вуза
+  const [portalSummary, cabinet] = await Promise.all([
+    canModerate(user) ? loadPortalSummary() : null,
+    user.role === UserRole.UNIVERSITY_REP && user.universityId ? loadCabinet(user.universityId) : null,
   ])
 
   const recentProjects = await prisma.project.findMany({
@@ -86,7 +95,11 @@ export default async function AdminPage() {
         </Link>
       )}
 
-      <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-8">
+      {portalSummary && <PortalSummaryPanel data={portalSummary} lang={lang} />}
+      {cabinet && <UniversityCabinet cabinet={cabinet} lang={lang} />}
+
+      {/* У представителя счётчик проектов уже есть в кабинете вуза */}
+      {!cabinet && <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-8">
         {[
           { label: t('admin', 'statUni', lang), value: universities, icon: Building2, href: '/admin/universities', color: 'text-blue-600 bg-blue-50', show: canModerate(user) },
           { label: t('admin', 'statProjects', lang), value: projects, icon: FolderKanban, href: '/admin/projects', color: 'text-violet-600 bg-violet-50', show: true },
@@ -102,7 +115,7 @@ export default async function AdminPage() {
             </div>
           </Link>
         ))}
-      </div>
+      </div>}
 
       {quickActions.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-8">

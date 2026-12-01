@@ -47,6 +47,13 @@ export function CardProgress({ values }: Props) {
     !missing.has('leadName') && 'leadName',
   ].filter((key): key is string => Boolean(key))
 
+  // Следующий шаг — первый пункт чек-листа: он уже отсортирован от обязательного к желательному
+  const first = items[0]
+  const nextStep = !first ? null
+    : first.key === 'documents' && first.level === 'required' ? t('stagePath', 'evidence')
+    : first.key === 'shortDescription' ? t('stagePath', 'shortDescription').replace('{n}', String(descriptionLength))
+    : t('stagePath', first.key)
+
   const absent = items.filter(item => item.key !== 'shortDescription')
   const short = missing.has('shortDescription')
 
@@ -63,6 +70,12 @@ export function CardProgress({ values }: Props) {
       </p>
       {!confirmed && (
         <p className="mt-1 text-xs text-slate-500">{t('cardProgress', 'rule').replace('{min}', String(MIN_DESCRIPTION_LENGTH))}</p>
+      )}
+
+      {nextStep && (
+        <p className="mt-3 rounded-lg bg-blue-50 px-3 py-2 text-xs text-slate-700">
+          <span className="font-semibold text-blue-700">{t('cardProgress', 'next')}:</span> {nextStep}
+        </p>
       )}
 
       {absent.length > 0 && (

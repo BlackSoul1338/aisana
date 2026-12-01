@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  duplicateDescriptions, sharedLinks, stageTextMismatch, unfilledPlaceholders, type SignalProject,
+  duplicateDescriptions, queueAge, sharedLinks, stageTextMismatch, unfilledPlaceholders, type SignalProject,
 } from '@/lib/card-signals'
 
 const TEXT = 'Чат-бот приёмной комиссии отвечает абитуриентам круглосуточно.'
@@ -70,5 +70,24 @@ describe('unfilledPlaceholders', () => {
       card('b', { description: `${TEXT} [Уточните цифры].` }),
       card('c'),
     ])).toEqual(['a', 'b'])
+  })
+})
+
+describe('queueAge', () => {
+  const now = new Date('2026-11-30T12:00:00Z')
+  const daysAgo = (days: number) => new Date(now.getTime() - days * 24 * 60 * 60 * 1000)
+
+  it('считает очередь, просроченные и самую старую карточку', () => {
+    expect(queueAge([daysAgo(1), daysAgo(7.5), daysAgo(65.2), null], now))
+      .toEqual({ total: 4, overWeek: 2, oldestDays: 65, undated: 1 })
+  })
+
+  it('ровно неделя — ещё не «дольше недели»', () => {
+    expect(queueAge([daysAgo(7)], now).overWeek).toBe(0)
+  })
+
+  it('пустая очередь и очередь без дат', () => {
+    expect(queueAge([], now)).toEqual({ total: 0, overWeek: 0, oldestDays: null, undated: 0 })
+    expect(queueAge([null, null], now)).toEqual({ total: 2, overWeek: 0, oldestDays: null, undated: 2 })
   })
 })

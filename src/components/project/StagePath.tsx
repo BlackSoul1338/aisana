@@ -4,12 +4,16 @@ import { t, type Lang } from '@/lib/i18n'
 import { STAGES } from '@/lib/stage-path'
 import { MIN_DESCRIPTION_LENGTH } from '@/lib/project-completeness'
 import type { ChecklistItem } from '@/lib/card-checklist'
+import type { StageMark } from '@/lib/project-history'
+import { formatDate } from '@/lib/datetime'
 
 interface Props {
   status: ProjectStatus
   lang: Lang
   /** null — зрителю не положено знать о подтверждении: в HTML ничего не уходит */
   confirmation: { confirmed: boolean; items: ChecklistItem[]; descriptionLength: number } | null
+  /** Когда и кем проект переведён на стадию — только для переходов, записанных в журнале */
+  marks?: Partial<Record<string, StageMark>>
 }
 
 function itemText(item: ChecklistItem, descriptionLength: number, lang: Lang): string {
@@ -19,7 +23,7 @@ function itemText(item: ChecklistItem, descriptionLength: number, lang: Lang): s
 }
 
 /** Дорожка стадий: горизонтальная от sm, вертикальная на телефоне. */
-export function StagePath({ status, lang, confirmation }: Props) {
+export function StagePath({ status, lang, confirmation, marks = {} }: Props) {
   const current = STAGES.indexOf(status)
 
   return (
@@ -44,6 +48,7 @@ export function StagePath({ status, lang, confirmation }: Props) {
         {STAGES.map((stage, i) => {
           const done = i < current
           const isCurrent = i === current
+          const mark = marks[stage]
           return (
             <li key={stage} aria-current={isCurrent ? 'step' : undefined}
               className="relative flex items-center gap-3 sm:flex-1 sm:flex-col sm:gap-1.5 sm:text-center">
@@ -64,6 +69,11 @@ export function StagePath({ status, lang, confirmation }: Props) {
               <span className={`text-sm ${isCurrent ? 'font-semibold text-blue-700' : done ? 'text-slate-700' : 'text-slate-400'}`}>
                 {t('status', stage, lang)}
                 {isCurrent && <span className="sr-only"> — {t('stagePath', 'current', lang)}</span>}
+                {mark && (
+                  <span className="block text-[11px] font-normal text-slate-400">
+                    {formatDate(mark.at)}{mark.who ? ` · ${t('history', `by_${mark.who}`, lang)}` : ''}
+                  </span>
+                )}
               </span>
             </li>
           )

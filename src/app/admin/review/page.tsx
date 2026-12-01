@@ -1,41 +1,14 @@
 export const dynamic = 'force-dynamic'
 
 import Link from 'next/link'
-import { unstable_cache } from 'next/cache'
+import { Download } from 'lucide-react'
 import { UserRole } from '@prisma/client'
-import { prisma } from '@/lib/prisma'
 import { requireRole } from '@/lib/auth'
-import { PUBLISHED_ONLY } from '@/lib/publication'
 import { t, type Lang } from '@/lib/i18n'
 import { getRequestLang } from '@/lib/i18n-server'
-import { duplicateDescriptions, sharedLinks, stageTextMismatch, unfilledPlaceholders } from '@/lib/card-signals'
+import { loadReviewSignals, type ReviewSignals } from '@/lib/review-data'
 
-// Сигналы по всем опубликованным карточкам — тяжёлая выборка, кэшируем на 5 минут
-const loadSignals = unstable_cache(async () => {
-  const projects = await prisma.project.findMany({
-    where: PUBLISHED_ONLY,
-    select: {
-      id: true, title: true, status: true, description: true,
-      university: { select: { name: true, shortName: true } },
-      files: { select: { url: true } },
-    },
-    orderBy: { title: 'asc' },
-  })
-  const cards = Object.fromEntries(projects.map(project => [project.id, {
-    title: project.title,
-    university: project.university.shortName || project.university.name,
-    status: project.status,
-  }]))
-  return {
-    cards,
-    sharedLinks: sharedLinks(projects),
-    stageText: stageTextMismatch(projects),
-    duplicates: duplicateDescriptions(projects),
-    placeholders: unfilledPlaceholders(projects),
-  }
-}, ['admin-review-signals'], { revalidate: 300 })
-
-type Cards = Awaited<ReturnType<typeof loadSignals>>['cards']
+type Cards = ReviewSignals['cards']
 
 function CardLinks({ ids, cards, lang }: { ids: string[]; cards: Cards; lang: Lang }) {
   return (
@@ -44,6 +17,7 @@ function CardLinks({ ids, cards, lang }: { ids: string[]; cards: Cards; lang: La
         <li key={id} className="flex flex-wrap items-baseline gap-x-2 text-sm">
           <Link href={`/projects/${id}`} className="font-medium text-blue-600 hover:underline">{cards[id].title}</Link>
           <span className="text-xs text-slate-500">{cards[id].university} · {t('status', cards[id].status, lang)}</span>
+          <Link href={`/admin/projects/${id}/edit`} className="text-xs text-slate-500 hover:text-blue-600 hover:underline">{t('common', 'edit', lang)}</Link>
         </li>
       ))}
     </ul>
@@ -66,8 +40,8 @@ function Signal({ title, rule, count, children }: { title: string; rule: string;
 export default async function ReviewPage() {
   await requireRole([UserRole.ADMIN], '/admin/review')
   const lang = await getRequestLang()
-  const signals = await loadSignals()
-  const { cards } = signals
+  const signals = await loadReviewSignals()
+  const { cards, queue } = signals
 
   const sharedCards = new Set(signals.sharedLinks.flatMap(link => link.projectIds)).size
   const duplicateCards = signals.duplicates.reduce((sum, group) => sum + group.length, 0)
@@ -76,10 +50,29 @@ export default async function ReviewPage() {
 
   return (
     <div>
-      <h1 className="text-xl font-bold text-slate-800">{t('review', 'title', lang)}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-xl font-bold text-slate-800">{t('review', 'title', lang)}</h1>
+        {/* Файл отдаёт API-роут: обычная ссылка, без клиентского кода */}
+        <a href="/api/export/review" className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:border-blue-300 hover:text-blue-600">
+          <Download size={14} /> {t('review', 'exportXlsx', lang)}
+        </a>
+      </div>
       <p className="mt-1 mb-6 text-sm text-slate-500">{t('review', 'intro', lang)}</p>
 
       <div className="space-y-4">
+        <Signal title={t('review', 'queueTitle', lang)} rule={t('review', 'queueRule', lang)} count={cardsLabel(queue.total)}>
+          {queue.total === 0 ? <p className="text-sm text-slate-500">{t('review', 'queueEmpty', lang)}</p> : (
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-700">
+              <span>{t('review', 'queueOverWeek', lang).replace('{n}', String(queue.overWeek))}</span>
+              {queue.oldestDays !== null && <span>{t('review', 'queueOldest', lang).replace('{n}', String(queue.oldestDays))}</span>}
+              {queue.undated > 0 && <span>{t('review', 'queueUndated', lang).replace('{n}', String(queue.undated))}</span>}
+              <Link href="/admin/projects?publication=REVIEW&sort=submitted" className="font-medium text-blue-600 hover:underline">
+                {t('review', 'queueOpen', lang)} →
+              </Link>
+            </div>
+          )}
+        </Signal>
+
         <Signal
           title={t('review', 'sharedTitle', lang)}
           rule={t('review', 'sharedRule', lang)}

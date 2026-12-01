@@ -16,7 +16,7 @@ import { Pagination } from '@/components/admin/Pagination'
 import { t } from '@/lib/i18n'
 import { getRequestLang } from '@/lib/i18n-server'
 import { technologyLabel } from '@/lib/technologies'
-import { type CardIssue, hasCardIssue, isCardIssue, staleCutoff } from '@/lib/admin-issues'
+import { type CardIssue, hasCardIssue, isCardIssue, staleCutoff, WAITING_ISSUE, waitingCutoff } from '@/lib/admin-issues'
 
 const DEFAULT_PAGE_SIZE = 25
 const PAGE_SIZES = [50, 100]
@@ -106,6 +106,10 @@ export default async function AdminProjectsPage({ searchParams }: { searchParams
   } else if (params.issue === 'noplace') {
     where.status = { in: ['IMPLEMENTED', 'SCALED'] }
     where.implementedAt = null
+  } else if (params.issue === WAITING_ISSUE) {
+    // Очередь модерации старше недели: фильтр сам задаёт статус публикации
+    where.publication = PublicationStatus.REVIEW
+    where.submittedAt = { lt: waitingCutoff(new Date()) }
   } else if (isCardIssue(params.issue)) {
     where.id = { in: await cardIssueIds(params.issue, where) }
   } else {
@@ -190,6 +194,8 @@ export default async function AdminProjectsPage({ searchParams }: { searchParams
         { value: 'noplace', label: t('adminProjects', 'noPlace', lang) },
         { value: 'unconfirmed', label: t('adminProjects', 'unconfirmed', lang) },
         { value: 'nodemo', label: t('adminProjects', 'noDemo', lang) },
+        { value: 'shortdesc', label: t('adminProjects', 'shortDesc', lang) },
+        { value: WAITING_ISSUE, label: t('adminProjects', 'waiting7', lang) },
         { value: 'stale30', label: t('adminProjects', 'stale30', lang) },
         { value: 'stale60', label: t('adminProjects', 'stale60', lang) },
         { value: 'stale90', label: t('adminProjects', 'stale90', lang) },

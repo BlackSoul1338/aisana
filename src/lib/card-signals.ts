@@ -74,3 +74,28 @@ export function unfilledPlaceholders(projects: SignalProject[]): string[] {
     .filter(project => (project.description ?? '').toLowerCase().includes(PLACEHOLDER_MARKER))
     .map(project => project.id)
 }
+
+export interface QueueAge {
+  total: number
+  /** Ждут дольше недели */
+  overWeek: number
+  /** Сколько полных дней ждёт самая старая карточка; null — очередь пуста или дат нет */
+  oldestDays: number | null
+  /** На проверке без даты отправки: поданы до появления поля submittedAt */
+  undated: number
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** Сколько карточек ждёт проверки и как давно. Граница недели — та же, что у фильтра waiting7. */
+export function queueAge(submittedAt: (Date | null)[], now: Date = new Date()): QueueAge {
+  const waited = submittedAt
+    .filter((date): date is Date => date !== null)
+    .map(date => now.getTime() - date.getTime())
+  return {
+    total: submittedAt.length,
+    overWeek: waited.filter(ms => ms > 7 * DAY_MS).length,
+    oldestDays: waited.length ? Math.floor(Math.max(...waited) / DAY_MS) : null,
+    undated: submittedAt.length - waited.length,
+  }
+}

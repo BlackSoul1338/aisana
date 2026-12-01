@@ -63,6 +63,8 @@ import { StartChat } from '@/components/business/StartChat'
 import { StagePath } from '@/components/project/StagePath'
 import { canSeeConfirmation } from '@/lib/stage-path'
 import { cardChecklist, isConfirmed } from '@/lib/card-checklist'
+import { ProjectHistory } from '@/components/project/ProjectHistory'
+import { collapseHistory, describeAudit, historyActor, stageMarks, type HistoryLine } from '@/lib/project-history'
 
 const HEARING_COLORS: Record<HearingDecision, string> = {
   PENDING:     'bg-slate-100 text-slate-600',
@@ -102,6 +104,33 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         descriptionLength: project.description.replace(/\s+/g, ' ').trim().length,
       }
     : null
+
+  // История карточки и даты стадий — тем же, кто видит отметку подтверждения.
+  // Берутся из журнала аудита; в HTML уходит только «что, когда, вуз или администратор».
+  let marks: ReturnType<typeof stageMarks> = {}
+  let history: (HistoryLine & { count: number })[] = []
+  if (confirmation) {
+    const entries = await prisma.auditLog.findMany({
+      where: {
+        OR: [
+          { entity: { in: ['project', 'passport'] }, entityId: project.id },
+          { entity: 'project_file', action: 'CREATE', details: { endsWith: `→ проект ${project.id}` } },
+        ],
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 60,
+      select: { action: true, entity: true, details: true, createdAt: true, userId: true },
+    })
+    const userIds = [...new Set(entries.map(item => item.userId).filter((value): value is string => Boolean(value)))]
+    const authors = userIds.length
+      ? await prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, role: true } })
+      : []
+    const actors = Object.fromEntries(authors.map(author => [author.id, historyActor(author.role)]))
+    marks = stageMarks(entries, actors)
+    history = collapseHistory(
+      entries.map(item => describeAudit(item, actors)).filter((line): line is HistoryLine => line !== null),
+    ).slice(0, 12)
+  }
 
   const topicLabels = Object.fromEntries(TOPICS.map(topic => [topic.id, lang === 'kz' ? topic.labelKz : topic.label]))
 
@@ -206,6 +235,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           </div>
         </div>
       )}
+
+      {confirmation && <ProjectHistory lines={history} lang={lang} />}
     </div>
   )
 
@@ -295,7 +326,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
             />
           </div>
 
-          <StagePath status={project.status} lang={lang} confirmation={confirmation} />
+          <StagePath status={project.status} lang={lang} confirmation={confirmation} marks={marks} />
 
           <ProjectTabs
             overview={overviewContent}
