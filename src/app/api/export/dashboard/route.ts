@@ -4,13 +4,14 @@ import * as XLSX from 'xlsx'
 import { prisma } from '@/lib/prisma'
 import { requireApiUser } from '@/lib/auth'
 import { formatDate, formatDateTime } from '@/lib/datetime'
-import { PUBLISHED_ONLY } from '@/lib/publication'
+import { canModerate, PUBLISHED_ONLY } from '@/lib/publication'
 import { t } from '@/lib/i18n'
 import { getClientIp, rateLimit } from '@/lib/rate-limit'
 import { INDUSTRIES, industryLabel } from '@/lib/industries'
 import { technologyLabel } from '@/lib/technologies'
 import { isDescriptionEmpty } from '@/lib/project-completeness'
 import { isConfirmed } from '@/lib/card-checklist'
+import { canSeeConfirmation } from '@/lib/stage-path'
 import { audit } from '@/lib/audit'
 
 export const dynamic = 'force-dynamic'
@@ -52,6 +53,13 @@ export async function GET(request: NextRequest) {
     const colIndicator = t('exportXlsx', 'colIndicator', lang)
     const colValue = t('exportXlsx', 'colValue', lang)
 
+    // Выгрузку берёт любой вошедший, а подтверждение видят не все. Итог по порталу —
+    // тем же, кому «Обзор» показывает сводку (администратор и редактор). Отметку по
+    // карточке — тем, кому её показывает карточка (canSeeConfirmation): администратору
+    // по всем, представителю по своему вузу; у чужих карточек прочерк, а не пустое «нет».
+    const withUnconfirmedTotal = canModerate(user)
+    const withConfirmed = user.role === UserRole.ADMIN || user.role === UserRole.UNIVERSITY_REP
+
     // ── Лист «Сводка» ──────────────────────────────────────────
     const summary = [
       { [colIndicator]: t('exportXlsx', 'sumTotal', lang), [colValue]: projects.length },
@@ -61,15 +69,12 @@ export async function GET(request: NextRequest) {
       { [colIndicator]: t('exportXlsx', 'sumTeamSum', lang), [colValue]: projects.reduce((s, p) => s + (p.teamSize || 0), 0) },
       { [colIndicator]: t('exportXlsx', 'sumTeamCards', lang), [colValue]: projects.filter(p => p.teamSize).length },
       { [colIndicator]: t('exportXlsx', 'sumNoDesc', lang), [colValue]: projects.filter(p => isDescriptionEmpty(p.description)).length },
-      { [colIndicator]: t('exportXlsx', 'sumUnconfirmed', lang), [colValue]: projects.filter(p => !isConfirmed(p)).length },
+      ...(withUnconfirmedTotal ? [{ [colIndicator]: t('exportXlsx', 'sumUnconfirmed', lang), [colValue]: projects.filter(p => !isConfirmed(p)).length }] : []),
       { [colIndicator]: t('exportXlsx', 'sumUniWith', lang), [colValue]: new Set(projects.map(p => p.universityId)).size },
       { [colIndicator]: t('exportXlsx', 'sumExportDate', lang), [colValue]: formatDateTime(new Date()) },
     ]
 
     const yes = t('exportXlsx', 'yes', lang)
-    // Отметка по каждой карточке — только администратору: выгрузку берёт любой вошедший,
-    // а «нет» у чужой карточки по ТЗ видят лишь администратор и вуз-владелец
-    const withConfirmed = user.role === UserRole.ADMIN
     // ── Лист «Проекты» (реестр) ────────────────────────────────
     const registry = projects.map(p => ({
       [t('exportXlsx', 'colTitle', lang)]: p.title,
@@ -87,7 +92,9 @@ export async function GET(request: NextRequest) {
       [t('exportXlsx', 'colScalable', lang)]: p.isScalable ? yes : '',
       [t('exportXlsx', 'colViews', lang)]: p.viewCount,
       [t('exportXlsx', 'colAiHits', lang)]: p.searchHitCount,
-      ...(withConfirmed && { [t('exportXlsx', 'colConfirmed', lang)]: isConfirmed(p) ? yes : '' }),
+      ...(withConfirmed && {
+        [t('exportXlsx', 'colConfirmed', lang)]: !canSeeConfirmation(user, p.universityId) ? '—' : isConfirmed(p) ? yes : '',
+      }),
     }))
 
     // ── Лист «Стадии» ──────────────────────────────────────────
