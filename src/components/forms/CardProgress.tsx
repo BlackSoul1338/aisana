@@ -5,6 +5,7 @@ import { cardChecklist, hasDemo, hasDocuments, isConfirmed, SHORT_DESCRIPTION_LE
 import { cardProgress } from '@/lib/card-progress'
 import { isDeployedStatus, MIN_DESCRIPTION_LENGTH } from '@/lib/project-completeness'
 import { useLang } from '@/context/LangContext'
+import { checklistItemText } from '@/components/project/StagePath'
 
 interface Props {
   /** Текущие значения формы и материалы карточки; null — форма ещё не прочитана */
@@ -17,7 +18,7 @@ interface Props {
  * сервере (lib/card-checklist), без запросов.
  */
 export function CardProgress({ values }: Props) {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   if (!values) return null
 
   const items = cardChecklist(values)
@@ -49,10 +50,7 @@ export function CardProgress({ values }: Props) {
 
   // Следующий шаг — первый пункт чек-листа: он уже отсортирован от обязательного к желательному
   const first = items[0]
-  const nextStep = !first ? null
-    : first.key === 'documents' && first.level === 'required' ? t('stagePath', 'evidence')
-    : first.key === 'shortDescription' ? t('stagePath', 'shortDescription').replace('{n}', String(descriptionLength))
-    : t('stagePath', first.key)
+  const nextStep = first ? checklistItemText(first, descriptionLength, lang) : null
 
   const absent = items.filter(item => item.key !== 'shortDescription')
   const short = missing.has('shortDescription')
