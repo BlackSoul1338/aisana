@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
       prisma.project.findMany({
         where: PUBLISHED_ONLY,
         include: {
-          university: { select: { name: true, shortName: true, region: { select: { name: true } } } },
+          university: { select: { name: true, shortName: true, region: { select: { name: true, nameKz: true } } } },
           technologies: { select: { name: true, slug: true } },
           files: { select: { type: true, url: true } },
         },
@@ -74,7 +74,7 @@ export async function GET(request: NextRequest) {
     const registry = projects.map(p => ({
       [t('exportXlsx', 'colTitle', lang)]: p.title,
       [t('exportXlsx', 'colUniversity', lang)]: p.university.shortName || p.university.name,
-      [t('exportXlsx', 'colRegion', lang)]: p.university.region.name,
+      [t('exportXlsx', 'colRegion', lang)]: lang === 'kz' && p.university.region.nameKz ? p.university.region.nameKz : p.university.region.name,
       [t('exportXlsx', 'colCategory', lang)]: t('category', p.category, lang),
       [t('exportXlsx', 'colStatus', lang)]: t('status', p.status, lang),
       [t('exportXlsx', 'colIndustry', lang)]: industryLabel(p.industry, lang),

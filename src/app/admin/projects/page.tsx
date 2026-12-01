@@ -137,7 +137,7 @@ export default async function AdminProjectsPage({ searchParams }: { searchParams
     isRep
       ? Promise.resolve([])
       : prisma.university.findMany({ select: { id: true, name: true, shortName: true }, orderBy: { name: 'asc' } }),
-    prisma.region.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' } }),
+    prisma.region.findMany({ select: { id: true, name: true, nameKz: true }, orderBy: { name: 'asc' } }),
   ])
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
@@ -168,7 +168,7 @@ export default async function AdminProjectsPage({ searchParams }: { searchParams
     {
       name: 'regionId',
       label: t('adminProjects', 'allRegions', lang),
-      options: regions.map(r => ({ value: r.id, label: r.name })),
+      options: regions.map(r => ({ value: r.id, label: lang === 'kz' && r.nameKz ? r.nameKz : r.name })),
     },
     {
       name: 'status',
