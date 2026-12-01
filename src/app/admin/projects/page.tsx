@@ -32,10 +32,14 @@ const SORTS: Record<string, Prisma.ProjectOrderByWithRelationInput> = {
 // Подтверждение и демо считаются правилами card-checklist по полям карточки, в where
 // Prisma их не выразить: берём поля карточек текущей области (вуз представителя
 // сохраняется) и кэшируем список id на минуту — ключ включает область.
+// Копия области: страница дописывает в свой where найденные id, а устаревший кэш
+// пересчитывается в фоне уже после этого — по исходному where он сужался бы до
+// прошлого списка и не находил новые карточки.
 function cardIssueIds(issue: CardIssue, scope: Prisma.ProjectWhereInput) {
+  const where = { ...scope }
   return unstable_cache(async () => {
     const projects = await prisma.project.findMany({
-      where: scope,
+      where,
       select: {
         id: true, description: true, impact: true, results: true,
         agentPassportPdf: true, presentationPdf: true, presentationPptx: true, videoUrl: true,
@@ -43,7 +47,7 @@ function cardIssueIds(issue: CardIssue, scope: Prisma.ProjectWhereInput) {
       },
     })
     return projects.filter(project => hasCardIssue(project, issue)).map(project => project.id)
-  }, ['admin-card-issue', issue, JSON.stringify(scope)], { revalidate: 60 })()
+  }, ['admin-card-issue', issue, JSON.stringify(where)], { revalidate: 60 })()
 }
 
 interface SearchParams {
