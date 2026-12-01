@@ -123,11 +123,12 @@ export async function GET(request: NextRequest) {
     const category = searchParams.get('category')
 
     // Фильтры приходят извне: неизвестное значение раньше уходило в Prisma
-    // как есть и давало 500 вместо понятного 400.
-    if (status && !(status in ProjectStatus)) {
+    // как есть и давало 500 вместо понятного 400. Object.hasOwn, а не `in`:
+    // `in` пропускает унаследованные ключи объекта (toString, constructor).
+    if (status && !Object.hasOwn(ProjectStatus, status)) {
       return NextResponse.json({ error: 'Некорректный статус' }, { status: 400 })
     }
-    if (category && !(category in ProjectCategory)) {
+    if (category && !Object.hasOwn(ProjectCategory, category)) {
       return NextResponse.json({ error: 'Некорректная категория' }, { status: 400 })
     }
 

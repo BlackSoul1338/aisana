@@ -26,7 +26,7 @@ interface Params { region?: string; q?: string; has?: string; type?: string; sor
 function buildWhere({ q, region, has, type }: Params): Prisma.UniversityWhereInput {
   return {
     ...(region ? { region: { code: region.toUpperCase() } } : {}),
-    ...(type && type in TYPE_KEYS ? { type: type as UniversityType } : {}),
+    ...(type && Object.hasOwn(TYPE_KEYS, type) ? { type: type as UniversityType } : {}),
     ...(has === 'projects' ? { projects: { some: PUBLISHED_ONLY } } : {}),
     ...(has === 'none' ? { projects: { none: PUBLISHED_ONLY } } : {}),
     ...(q ? {

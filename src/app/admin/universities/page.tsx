@@ -37,7 +37,7 @@ export default async function AdminUniversitiesPage({ searchParams }: { searchPa
 
   const where: Prisma.UniversityWhereInput = {
     ...(params.regionId ? { regionId: params.regionId } : {}),
-    ...(params.type && params.type in TYPE_KEYS ? { type: params.type as UniversityType } : {}),
+    ...(params.type && Object.hasOwn(TYPE_KEYS, params.type) ? { type: params.type as UniversityType } : {}),
     ...(params.q
       ? {
           OR: [

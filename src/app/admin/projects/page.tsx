@@ -73,7 +73,7 @@ export default async function AdminProjectsPage({ searchParams }: { searchParams
     ...(isRep ? { universityId: user.universityId || '__none__' } : {}),
     ...(!isRep && params.universityId ? { universityId: params.universityId } : {}),
     ...(params.regionId ? { university: { regionId: params.regionId } } : {}),
-    ...(params.status && params.status in STATUS_LABELS ? { status: params.status as ProjectStatus } : {}),
+    ...(params.status && Object.hasOwn(STATUS_LABELS, params.status) ? { status: params.status as ProjectStatus } : {}),
     ...(params.q
       ? {
           OR: [
@@ -85,7 +85,7 @@ export default async function AdminProjectsPage({ searchParams }: { searchParams
   }
 
   // Фильтр по статусу публикации: удобно открыть очередь «На проверке»
-  if (params.publication && params.publication in PublicationStatus) {
+  if (params.publication && Object.hasOwn(PublicationStatus, params.publication)) {
     where.publication = params.publication as PublicationStatus
   }
 

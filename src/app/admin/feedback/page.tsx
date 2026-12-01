@@ -38,7 +38,7 @@ export default async function AdminFeedbackPage({
     ? {}
     : { topic: FeedbackTopic.PROJECT_CONTACT, project: { universityId: user.universityId || '__none__' } }
 
-  const where = params.status && params.status in FeedbackStatus
+  const where = params.status && Object.hasOwn(FeedbackStatus, params.status)
     ? { ...scope, status: params.status as FeedbackStatus }
     : scope
 
