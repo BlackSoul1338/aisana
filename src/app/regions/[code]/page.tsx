@@ -82,7 +82,7 @@ export default async function RegionPage({ params }: { params: Promise<{ code: s
       <div className="bg-gradient-to-r from-blue-600 to-blue-800 rounded-xl p-6 mb-6 text-white">
         <h1 className="text-3xl font-bold mb-1">{lang === 'kz' && region.nameKz ? region.nameKz : region.name}</h1>
         {region.nameKz && <p className="text-blue-200 text-sm mb-4">{lang === 'kz' ? region.name : region.nameKz}</p>}
-        <div className="flex gap-6">
+        <div className="flex flex-wrap gap-x-6 gap-y-2">
           {[
             { icon: Building2, label: t('region', 'statUni', lang), value: region.universities.length },
             { icon: FolderKanban, label: t('region', 'statProjects', lang), value: totalProjects },

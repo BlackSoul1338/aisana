@@ -43,8 +43,10 @@ async function getMapData() {
 export default async function HomePage() {
   const { regions, stats } = await cached('map-page', 60_000, getMapData)
 
+  // h-dvh, а не h-screen: на телефоне 100vh выше видимой области, и жест вне карты
+  // (у легенды, над и под ней) листал всю страницу, а на карте — двигал карту
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-slate-100 dark:bg-[#0d1b3e]">
+    <div className="flex flex-col h-dvh overflow-hidden bg-slate-100 dark:bg-[#0d1b3e]">
       <Navbar />
       <main className="flex-1 relative overflow-hidden">
         {/* Background grid */}

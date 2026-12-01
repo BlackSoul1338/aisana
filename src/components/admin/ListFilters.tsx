@@ -36,15 +36,17 @@ export function ListFilters({ basePath, values, filters, searchPlaceholder, sort
   )
 
   return (
-    <form method="get" action={basePath} className="flex flex-wrap items-center gap-2 mb-4">
-      <div className="relative">
+    <form method="get" action={basePath} className="grid grid-cols-2 gap-2 mb-4 sm:flex sm:flex-wrap sm:items-center">
+      {/* На телефоне — сетка в две колонки одинаковой ширины, иначе списки разной длины
+          ложатся лесенкой */}
+      <div className="relative col-span-2 sm:col-span-1">
         <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
         <input
           type="text"
           name="q"
           defaultValue={values.q || ''}
           placeholder={searchPlaceholder ?? t('common', 'searchShort')}
-          className="pl-8 pr-3 py-2 w-56 text-sm border border-slate-200 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-300"
+          className="pl-8 pr-3 py-2 w-full sm:w-56 text-sm border border-slate-200 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-300"
         />
       </div>
 
@@ -54,7 +56,7 @@ export function ListFilters({ basePath, values, filters, searchPlaceholder, sort
           name={f.name}
           defaultValue={values[f.name] || ''}
           onChange={submit}
-          className="pl-3 pr-10 py-2 text-sm border border-slate-200 rounded-lg bg-white text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-100 max-w-[220px]"
+          className="min-w-0 w-full sm:w-auto pl-3 pr-10 py-2 text-sm border border-slate-200 rounded-lg bg-white text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-100 sm:max-w-[220px]"
         >
           <option value="">{f.label}</option>
           {f.options.map(o => (
@@ -68,7 +70,7 @@ export function ListFilters({ basePath, values, filters, searchPlaceholder, sort
           name="sort"
           defaultValue={values.sort || sortOptions[0].value}
           onChange={submit}
-          className="pl-3 pr-10 py-2 text-sm border border-slate-200 rounded-lg bg-white text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
+          className="min-w-0 w-full sm:w-auto pl-3 pr-10 py-2 text-sm border border-slate-200 rounded-lg bg-white text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-100"
         >
           {sortOptions.map(o => (
             <option key={o.value} value={o.value}>{o.label}</option>
@@ -88,7 +90,7 @@ export function ListFilters({ basePath, values, filters, searchPlaceholder, sort
       {hasActiveFilters && (
         <a
           href={basePath}
-          className="flex items-center gap-1.5 px-3 py-2 text-xs text-slate-400 hover:text-slate-600 transition-colors"
+          className="flex items-center justify-center gap-1.5 px-3 py-2 text-xs text-slate-400 hover:text-slate-600 transition-colors"
           title={t('common', 'reset')}
         >
           <X size={13} /> {t('common', 'resetShort')}

@@ -42,7 +42,7 @@ export default async function AdminHearingsPage() {
         </Link>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="bg-white border border-slate-200 rounded-xl overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 border-b border-slate-200">
             <tr>
@@ -61,7 +61,7 @@ export default async function AdminHearingsPage() {
                   <p className="text-xs text-slate-400">{h.project.university.shortName || h.project.university.name}</p>
                 </td>
                 <td className="px-4 py-3">
-                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${DECISION_COLORS[h.decision]}`}>
+                  <span className={`px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${DECISION_COLORS[h.decision]}`}>
                     {t('hearings', h.decision, lang)}
                   </span>
                 </td>
