@@ -233,6 +233,16 @@ select {
 .dark .recharts-cartesian-axis-tick text,
 .dark .recharts-text { fill: #a9bcd0; }
 
+/* Подсказка и подсветка столбца: Recharts задаёт белый фон и светло-серую полосу
+   инлайном, в тёмной теме подпись на них не читалась */
+.dark .recharts-default-tooltip {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+}
+.dark .recharts-tooltip-label { color: #f1f5f9; }
+.dark .recharts-tooltip-item { color: #cbd5e1 !important; }
+.dark .recharts-tooltip-cursor { fill: rgba(148, 163, 184, 0.12); }
+
 /* Скрытый скроллбар у горизонтальной навигации в шапке */
 .nav-scroll { scrollbar-width: none; }
 .nav-scroll::-webkit-scrollbar { display: none; }

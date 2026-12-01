@@ -207,7 +207,7 @@ export function DashboardCharts({
       <ChartCard title={t('dashboard', 'stages')} hint={t('dashboard', 'stagesHint')}>
         {/* На узком экране таблица прокручивается внутри карточки, а не растягивает страницу */}
         <div className="overflow-x-auto">
-          <table className="w-full text-sm mt-2">
+          <table className="w-full text-sm mt-2 whitespace-nowrap [&_td+td]:pl-4 [&_th+th]:pl-4">
             <thead>
               <tr className="text-xs text-slate-400 border-b border-slate-100">
                 <th className="text-left font-medium py-2">{t('dashboard', 'stageCol')}</th>
