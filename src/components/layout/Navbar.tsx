@@ -116,9 +116,12 @@ export function Navbar() {
           <HelpPanel role={role} variant="header" />
         </div>
 
-        {/* Переключатели языка и темы */}
-        <LangSwitcher />
-        <ThemeSwitcher />
+        {/* Переключатели языка и темы. На телефоне — в меню: в шапке им не хватало
+            места рядом с логотипом, и название AiSana пропадало */}
+        <div className="hidden sm:contents">
+          <LangSwitcher />
+          <ThemeSwitcher />
+        </div>
 
         {/* Админ-панель для вошедших, иначе — приглашение войти */}
         <Link
@@ -166,6 +169,10 @@ export function Navbar() {
             </Link>
           )}
           <HelpPanel role={role} variant="menu" />
+          <div className="sm:hidden flex flex-wrap items-center justify-between gap-2 px-3 pt-2">
+            <LangSwitcher />
+            <ThemeSwitcher />
+          </div>
         </nav>
       )}
     </header>
