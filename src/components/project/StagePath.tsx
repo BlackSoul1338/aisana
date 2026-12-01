@@ -48,7 +48,9 @@ export function StagePath({ status, lang, confirmation, marks = {} }: Props) {
         {STAGES.map((stage, i) => {
           const done = i < current
           const isCurrent = i === current
-          const mark = marks[stage]
+          // Дата — только у пройденных и текущей стадии: если проект вернули назад,
+          // у стадий впереди старая отметка читалась бы как «уже достигнуто»
+          const mark = i <= current ? marks[stage] : undefined
           return (
             <li key={stage} aria-current={isCurrent ? 'step' : undefined}
               className="relative flex items-center gap-3 sm:flex-1 sm:flex-col sm:gap-1.5 sm:text-center">
