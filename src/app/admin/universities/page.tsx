@@ -37,7 +37,7 @@ export default async function AdminUniversitiesPage({ searchParams }: { searchPa
 
   const where: Prisma.UniversityWhereInput = {
     ...(params.regionId ? { regionId: params.regionId } : {}),
-    ...(params.type && params.type in TYPE_KEYS ? { type: params.type as UniversityType } : {}),
+    ...(params.type && Object.hasOwn(TYPE_KEYS, params.type) ? { type: params.type as UniversityType } : {}),
     ...(params.q
       ? {
           OR: [
@@ -61,7 +61,7 @@ export default async function AdminUniversitiesPage({ searchParams }: { searchPa
       take: PAGE_SIZE,
     }),
     prisma.university.count({ where }),
-    prisma.region.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' } }),
+    prisma.region.findMany({ select: { id: true, name: true, nameKz: true }, orderBy: { name: 'asc' } }),
   ])
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
@@ -82,7 +82,7 @@ export default async function AdminUniversitiesPage({ searchParams }: { searchPa
         basePath="/admin/universities"
         values={params as Record<string, string | undefined>}
         filters={[
-          { name: 'regionId', label: t('universities', 'allRegions', lang), options: regions.map(r => ({ value: r.id, label: r.name })) },
+          { name: 'regionId', label: t('universities', 'allRegions', lang), options: regions.map(r => ({ value: r.id, label: lang === 'kz' && r.nameKz ? r.nameKz : r.name })) },
           { name: 'type', label: t('universities', 'allTypes', lang), options: Object.entries(TYPE_KEYS).map(([value, key]) => ({ value, label: t('universities', key, lang) })) },
         ]}
         searchPlaceholder={t('universities', 'searchPlaceholder', lang)}
@@ -112,7 +112,7 @@ export default async function AdminUniversitiesPage({ searchParams }: { searchPa
                     <span className="text-slate-800 font-medium">{uni.name}</span>
                   </div>
                 </td>
-                <td className="px-4 py-3 text-slate-500">{uni.region.name}</td>
+                <td className="px-4 py-3 text-slate-500">{lang === 'kz' && uni.region.nameKz ? uni.region.nameKz : uni.region.name}</td>
                 <td className="px-4 py-3 text-slate-500 text-xs">{t('universities', TYPE_KEYS[uni.type], lang)}</td>
                 <td className="px-4 py-3 text-center">
                   <span className="font-semibold text-slate-700">{uni._count.projects}</span>

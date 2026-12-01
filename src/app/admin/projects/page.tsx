@@ -32,10 +32,14 @@ const SORTS: Record<string, Prisma.ProjectOrderByWithRelationInput> = {
 // Подтверждение и демо считаются правилами card-checklist по полям карточки, в where
 // Prisma их не выразить: берём поля карточек текущей области (вуз представителя
 // сохраняется) и кэшируем список id на минуту — ключ включает область.
+// Копия области: страница дописывает в свой where найденные id, а устаревший кэш
+// пересчитывается в фоне уже после этого — по исходному where он сужался бы до
+// прошлого списка и не находил новые карточки.
 function cardIssueIds(issue: CardIssue, scope: Prisma.ProjectWhereInput) {
+  const where = { ...scope }
   return unstable_cache(async () => {
     const projects = await prisma.project.findMany({
-      where: scope,
+      where,
       select: {
         id: true, description: true, impact: true, results: true,
         agentPassportPdf: true, presentationPdf: true, presentationPptx: true, videoUrl: true,
@@ -43,7 +47,7 @@ function cardIssueIds(issue: CardIssue, scope: Prisma.ProjectWhereInput) {
       },
     })
     return projects.filter(project => hasCardIssue(project, issue)).map(project => project.id)
-  }, ['admin-card-issue', issue, JSON.stringify(scope)], { revalidate: 60 })()
+  }, ['admin-card-issue', issue, JSON.stringify(where)], { revalidate: 60 })()
 }
 
 interface SearchParams {
@@ -73,7 +77,7 @@ export default async function AdminProjectsPage({ searchParams }: { searchParams
     ...(isRep ? { universityId: user.universityId || '__none__' } : {}),
     ...(!isRep && params.universityId ? { universityId: params.universityId } : {}),
     ...(params.regionId ? { university: { regionId: params.regionId } } : {}),
-    ...(params.status && params.status in STATUS_LABELS ? { status: params.status as ProjectStatus } : {}),
+    ...(params.status && Object.hasOwn(STATUS_LABELS, params.status) ? { status: params.status as ProjectStatus } : {}),
     ...(params.q
       ? {
           OR: [
@@ -85,7 +89,7 @@ export default async function AdminProjectsPage({ searchParams }: { searchParams
   }
 
   // Фильтр по статусу публикации: удобно открыть очередь «На проверке»
-  if (params.publication && params.publication in PublicationStatus) {
+  if (params.publication && Object.hasOwn(PublicationStatus, params.publication)) {
     where.publication = params.publication as PublicationStatus
   }
 
@@ -137,7 +141,7 @@ export default async function AdminProjectsPage({ searchParams }: { searchParams
     isRep
       ? Promise.resolve([])
       : prisma.university.findMany({ select: { id: true, name: true, shortName: true }, orderBy: { name: 'asc' } }),
-    prisma.region.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' } }),
+    prisma.region.findMany({ select: { id: true, name: true, nameKz: true }, orderBy: { name: 'asc' } }),
   ])
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
@@ -168,7 +172,7 @@ export default async function AdminProjectsPage({ searchParams }: { searchParams
     {
       name: 'regionId',
       label: t('adminProjects', 'allRegions', lang),
-      options: regions.map(r => ({ value: r.id, label: r.name })),
+      options: regions.map(r => ({ value: r.id, label: lang === 'kz' && r.nameKz ? r.nameKz : r.name })),
     },
     {
       name: 'status',

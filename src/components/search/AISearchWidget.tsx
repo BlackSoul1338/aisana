@@ -18,7 +18,7 @@ interface AIResult {
   description: string
   status: string
   category: string
-  university: { name: string; shortName?: string | null; region: { name: string } }
+  university: { name: string; shortName?: string | null; region: { name: string; nameKz?: string | null } }
   technologies: { id?: string; name: string; slug?: string | null }[]
 }
 
@@ -244,7 +244,7 @@ export function AISearchWidget() {
                           <Building2 size={12} />
                           <span>{project.university.shortName || project.university.name}</span>
                           <span>·</span>
-                          <span>{project.university.region.name}</span>
+                          <span>{lang === 'kz' && project.university.region.nameKz ? project.university.region.nameKz : project.university.region.name}</span>
                         </div>
 
                         {project.technologies.length > 0 && (

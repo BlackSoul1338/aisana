@@ -27,7 +27,7 @@ export default async function AdminRequestsPage({
   const moderator = canModerate(user)
   const lang = await getRequestLang()
 
-  const status = moderator && params.status && params.status in BusinessRequestStatus
+  const status = moderator && params.status && Object.hasOwn(BusinessRequestStatus, params.status)
     ? (params.status as BusinessRequestStatus)
     : moderator ? undefined : BusinessRequestStatus.OPEN
 

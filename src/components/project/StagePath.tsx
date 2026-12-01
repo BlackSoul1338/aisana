@@ -16,7 +16,8 @@ interface Props {
   marks?: Partial<Record<string, StageMark>>
 }
 
-function itemText(item: ChecklistItem, descriptionLength: number, lang: Lang): string {
+/** Текст пункта чек-листа на языке интерфейса: тот же, что в «Следующем шаге» панели заполнения. */
+export function checklistItemText(item: ChecklistItem, descriptionLength: number, lang: Lang): string {
   if (item.key === 'documents' && item.level === 'required') return t('stagePath', 'evidence', lang)
   if (item.key === 'shortDescription') return t('stagePath', 'shortDescription', lang).replace('{n}', String(descriptionLength))
   return t('stagePath', item.key, lang)
@@ -96,7 +97,7 @@ export function StagePath({ status, lang, confirmation, marks = {} }: Props) {
                   <li key={item.key} className="flex gap-2">
                     <span aria-hidden className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${item.level === 'required' ? 'bg-red-500' : 'bg-amber-400'}`} />
                     <span>
-                      {itemText(item, confirmation.descriptionLength, lang)}
+                      {checklistItemText(item, confirmation.descriptionLength, lang)}
                       {item.level === 'required' && <span className="ml-1 text-xs text-red-600">({t('stagePath', 'required', lang)})</span>}
                     </span>
                   </li>
